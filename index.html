@@ -493,6 +493,59 @@ html[data-style=dbs] body{background:var(--bg)}
 @media(max-width:460px){.today .feature .focus{max-width:59%}.vrportrait{left:17%;background-position:51% top}.todayw .today .card.half{padding-inline:6px}}
 .today[data-fitmode] .feature{gap:4px}
 .vrportrait:after{inset:0}.todayw{overflow-x:clip}.today .flowcard{padding-right:36px!important}.today .flowcard:after{right:10px}.vrhead>.ell{max-width:75%}.todayw .feature h2{overflow:hidden;text-overflow:ellipsis}.todayw .feature .eyebrow{font-size:clamp(10px,2.9vw,12px)}
+html:has(#app[data-screen=today]),body:has(#app[data-screen=today]){min-height:0;height:100%;overflow:hidden;overscroll-behavior:none}
+#app[data-screen=today]{position:fixed;inset:0 0 auto;height:100vh;height:100dvh;height:var(--hall-height,100dvh);display:flex;flex-direction:column;overflow:hidden}
+#app[data-screen=today] .nav{position:relative;inset:auto;flex:none}
+#app .wrap.todayw{width:100%;padding-bottom:calc(6px + var(--music-space,0px));flex:1;min-height:0;overflow:clip}
+#app .wrap.todayw .today{height:100%;min-height:0}
+#app .today .feature{min-height:min-content}
+#app .today .tile .v{line-height:1.14}
+#app .today .notice{margin:0}
+#app .today[data-fitmode] .feature{gap:3px}
+#app .today[data-fitmode] .vrhead .row{margin-bottom:0}
+#app .today:is([data-fitmode="3"],[data-fitmode="4"]) .vrhead{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:6px}
+#app .today:is([data-fitmode="3"],[data-fitmode="4"]) .vrhead .row{display:contents}
+#app .today:is([data-fitmode="3"],[data-fitmode="4"]) .vrhead .icon-btn{order:3;flex:none}
+#app .today:is([data-fitmode="3"],[data-fitmode="4"]) .vrhead strong{font-size:20px}
+#app .today:is([data-fitmode="3"],[data-fitmode="4"]) .vrhead img{width:38px}
+#app .today:is([data-fitmode="3"],[data-fitmode="4"]) .vrportrait{top:-42px}
+#app .today[data-fitmode="4"] .feature h2{width:100%;min-width:0}
+#app .today[data-fitmode="4"] .feature{grid-template-columns:minmax(0,1fr) auto}
+#app .today.shortest .flowcard .small{display:none}
+#app .today.shortest .card.half :is(.vwheel,img){width:34px;font-size:12px}
+#app .today.shortest .card.half small{display:none}
+#app .today.shortest .quick button{height:36px}
+#app .today.shortest .tile .v{font-size:18px}
+#app .today.shortest .card.tile{padding-block:0!important}
+#app .wrap.todayw.allow-scroll{overflow-y:auto;overscroll-behavior:contain}
+#app .wrap.todayw.allow-scroll .today{height:auto}
+@media(orientation:landscape) and (max-height:540px) and (min-width:650px){
+ #app .wrap.todayw{max-width:950px;padding-inline:calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right))}
+ #app .todayw .today{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;gap:4px 14px}
+ #app .todayw .vrhead{grid-column:1;grid-row:1}#app .todayw .notice{grid-column:1;grid-row:2}
+ #app .todayw .feature{grid-column:1;grid-row:3/5}
+ #app .todayw :is(.quick,.grid3,.halves,.flowcard){grid-column:2}
+ #app[data-screen=today] .nav{padding-block:3px calc(2px + env(safe-area-inset-bottom))}
+ #app[data-screen=today] .nav .in{max-width:720px}
+ #app[data-screen=today] .nav button{flex-direction:row;min-height:38px}
+}
+#app .today[data-fitmode="4"] .feature{grid-template-rows:auto auto auto auto;align-content:center;gap:2px 6px;padding:5px 7px!important}
+#app .today[data-fitmode="4"] .feature .eyebrow{grid-column:1;grid-row:1;margin:0;max-width:100%;font-size:10px}
+#app .today[data-fitmode="4"] .feature h2{grid-column:1;grid-row:2;font-size:23px}
+#app .today[data-fitmode="4"] .feature .focus{display:block;grid-column:1;grid-row:3;max-width:100%;font-size:10px;margin:0}
+#app .today[data-fitmode="4"] .feature .begin{grid-column:2;grid-row:1/4}
+#app .today[data-fitmode="4"] .weekline{display:flex;grid-column:1/-1;grid-row:4;margin:3px 0 0}
+#app .today[data-fitmode="4"] .flowcard{padding-block:5px!important}
+#app .today[data-fitmode="4"] .card.half .vwheel{width:42px;font-size:15px}
+#app .today[data-fitmode="4"] .card.half img{width:39px}
+#app .today.shortest .feature .focus{display:none}
+#app .today.shortest .feature h2{font-size:19px}
+#app .today.shortest .weekline{margin:0}
+
+#scanTorch[hidden],#scanZoom[hidden],.scanbox[hidden]{display:none!important}
+.sheet a{color:var(--accent-text)}
+.scanbox{max-height:36dvh;width:100%}
+.sheet input[name=code]{min-width:0;flex:1}
 </style></head>
 <body>
 <div id="app"></div>
@@ -2909,13 +2962,14 @@ function addSheet(meal,tab="mine",q=""){
 function portionSheet(food,entry){
   const per=food.per100;const hasSv=food.serving&&food.serving.g>0;
   const unit=entry?entry.unit:(hasSv?"sv":"g");const qty=entry?entry.qty:(hasSv?1:100);
-  U.portion={food,entryId:entry?entry.id:null,unit,qty,meal:entry?entry.meal:(!U.mealPicked&&food.ml?"drinks":!U.mealPicked&&isSnack(food)?"snacks":(U.addMeal||defaultMeal()))};
+  U.portion={food,entryId:entry?entry.id:null,unit,qty,meal:entry?entry.meal:(!U.mealPicked&&food.ml&&!/mayo|sauce|oil|syrup|cream|glace|sojasaus|majonez|soup|gazpacho|nectar/i.test(food.name)?"drinks":!U.mealPicked&&isSnack(food)?"snacks":(U.addMeal||defaultMeal()))};
   openModal(portionHTML());
 }
 function portionCalc(){const P2=U.portion;const g=P2.unit==="sv"?P2.qty*P2.food.serving.g:P2.qty;const m=g/100;const o={};for(const k of ["kcal","p","c","f","fib","sug","salt"])o[k]=(+P2.food.per100[k]||0)*m;o.g=g;return o;}
 function portionHTML(){
   const P2=U.portion;const fd=P2.food;const c=portionCalc();const hasSv=fd.serving&&fd.serving.g>0;
   return `<div class="row between"><div style="min-width:0"><h2 class="ell">${esc(fd.name)}</h2><div class="small muted ell">${esc(fd.brand||"")}${fd.code?` · ${esc(fd.code)}`:""}</div></div><button class="del" data-a="modalClose" aria-label="Close">×</button></div>
+   ${fd.code&&!P2.entryId?`<div class="row between small muted" style="margin-top:8px"><span>${esc(fd.source||"My foods")} · Check the pack</span><button class="btn ghost sm" data-a="scanLink" data-code="${esc(fd.code)}">Change</button></div>`:""}
    <div class="seg" style="margin-top:12px">${MEALS.map(m=>`<button class="${P2.meal===m.id?"on":""}" data-a="porMeal" data-m="${m.id}">${mShort(m)}</button>`).join("")}</div>
    <div class="row" style="gap:8px;margin-top:12px"><input class="f num" style="font-size:20px;font-weight:700;text-align:center;flex:1" inputmode="decimal" value="${P2.qty}" data-in="porQty">
      <div class="seg" style="flex:1.4">${hasSv?`<button class="${P2.unit==="sv"?"on":""}" data-a="porUnit" data-u="sv">Serving${fd.serving.label?"":""}</button>`:""}<button class="${P2.unit==="g"?"on":""}" data-a="porUnit" data-u="g">${fd.ml?"ml":"Grams"}</button></div></div>
@@ -2924,14 +2978,14 @@ function portionHTML(){
    <div class="row" style="gap:10px;margin-top:16px">${P2.entryId?`<button class="btn ghost" style="flex:1" data-a="delEntry" data-id="${P2.entryId}">Delete</button>`:`<button class="btn ghost" style="flex:1" data-a="modalClose">Cancel</button>`}<button class="btn" style="flex:2" data-a="porSave">${P2.entryId?"Update":"Add to "+MEALS.find(m=>m.id===P2.meal).name}</button></div>`;
 }
 const porTiles=c=>[["kcal","kcal",0],["p","Protein",1],["c","Carbs",1],["f","Fat",1]].map(([k,l,d])=>`<div class="stat" style="padding:10px"><div class="v num" style="font-size:19px">${d?n1(c[k]):Math.round(c[k])}</div><div class="small muted">${l}</div></div>`).join("");
-function saveFoodToMine(fd){const f=FD();let ex=fd.id&&f.foods.find(x=>x.id===fd.id)||fd.code&&f.foods.find(x=>x.code===fd.code)||f.foods.find(x=>x.name===fd.name&&(x.brand||"")===(fd.brand||""));
-  if(!ex){ex={...fd,id:fd.id||"f"+uid()};f.foods.push(ex);}else Object.assign(ex,{per100:fd.per100,serving:fd.serving||ex.serving});ex.last=Date.now();ex.uses=(ex.uses||0)+1;return ex;}
+function saveFoodToMine(fd){const f=FD();let ex=fd.id&&f.foods.find(x=>x.id===fd.id)||fd.code&&f.foods.find(x=>x.code&&scanKey(x.code)===scanKey(fd.code))||!fd.code&&f.foods.find(x=>!x.code&&x.name===fd.name&&(x.brand||"")===(fd.brand||""));
+  if(!ex){ex={...fd,id:fd.id||"f"+uid()};f.foods.push(ex);}else if(fd.code)Object.assign(ex,{name:fd.name,brand:fd.brand,code:fd.code,per100:fd.per100,serving:fd.serving||null,ml:!!fd.ml,source:fd.source,common:fd.common});else Object.assign(ex,{per100:fd.per100,serving:fd.serving||ex.serving});ex.last=Date.now();ex.uses=(ex.uses||0)+1;return ex;}
 function porSave(){const P2=U.portion;const f=FD();const c=portionCalc();const fd=saveFoodToMine(P2.food);
   const uu=P2.food.ml?"ml":"g";const amt=P2.unit==="sv"?(P2.food.common?(P2.qty==1?P2.food.serving.label:`${n1(P2.qty)} × ${P2.food.serving.label}`):`${n1(P2.qty)} serving${P2.qty==1?"":"s"} (${Math.round(c.g)} g)`):`${n1(P2.qty)} ${uu}`;
   const data={meal:P2.meal,name:fd.name,foodId:fd.id,unit:P2.unit,qty:P2.qty,amt,kcal:c.kcal,p:c.p,c:c.c,f:c.f,fib:c.fib,sug:c.sug,salt:c.salt};
   if(P2.entryId){const e=f.entries.find(x=>x.id===P2.entryId);Object.assign(e,data);}else f.entries.push({id:uid(),date:U.foodDate||todayKey(),ts:Date.now(),...data});
   save();U.portion=null;closeModal();U.view="food";U.foodTab="diary";render();toast(`${fd.name} added`);}
-function foodForm(code,name){openModal(`<h2>${code?"Product not found":"Create a food"}</h2><div class="small muted" style="margin:6px 0 12px">${code?`Barcode ${esc(code)} isn't in the database yet. Copy the label once and it's saved for next time.`:"Copy the nutrition label. Values per 100 g (or per serving if that's all the label shows)."}</div>
+function foodForm(code,name){openModal(`<h2>${code?"Save a barcode":"Create a food"}</h2><div class="small muted" style="margin:6px 0 12px">${code?`Barcode ${esc(code)} · Copy the label, then add a portion to remember it.`:"Copy the nutrition label. Values per 100 g (or per serving if that's all the label shows)."}</div>
   <form data-form="newFood" data-code="${esc(code||"")}" class="stack"><div class="grid2"><div><label class="l">Name</label><input class="f" name="name" required value="${esc(name||"")}"></div><div><label class="l">Brand</label><input class="f" name="brand"></div></div>
    <div class="grid2"><div><label class="l">Values are per</label><select class="f" name="per"><option value="100">100 g / ml</option><option value="sv">1 serving</option></select></div><div><label class="l">Serving size g</label><input class="f" name="sv" inputmode="decimal" placeholder="optional"></div></div>
    <div class="edrow" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><label class="l">kcal</label><input class="f" name="kcal" inputmode="decimal" required></div><div><label class="l">Protein</label><input class="f" name="p" inputmode="decimal"></div><div><label class="l">Carbs</label><input class="f" name="c" inputmode="decimal"></div><div><label class="l">Fat</label><input class="f" name="f" inputmode="decimal"></div></div>
@@ -2944,16 +2998,9 @@ const OFF_FIELDS="code,product_name,product_name_en,brands,nutriments,serving_si
 function offMap(p){if(!p)return null;const n=p.nutriments||{};const g=k=>{const v=n[k+"_100g"];return v==null||v===""?0:+v;};
   let kcal=n["energy-kcal_100g"];if(kcal==null||kcal==="")kcal=n.energy_100g!=null?n.energy_100g/4.184:null;if(kcal==null)return null;
   const sq=parseFloat(p.serving_quantity);const name=(p.product_name_en||p.product_name||"").trim()||"Unnamed product";
-  const isMl=/\b\d+(\.\d+)?\s*(ml|cl|l|litre|liter)s?\b/i.test((p.quantity||"")+" "+(p.serving_size||""));return {name,ml:isMl,brand:(p.brands||"").split(",")[0].trim(),code:p.code||"",per100:{kcal:+kcal,p:g("proteins"),c:g("carbohydrates"),f:g("fat"),fib:g("fiber"),sug:g("sugars"),salt:g("salt")},serving:sq>0?{g:sq,label:p.serving_size||sq+" g"}:null};}
+  const isMl=!/\d\s*(kg|g|grams?)\b/i.test(p.serving_size||"")&&/\b\d+(\.\d+)?\s*(ml|cl|l|litre|liter)s?\b/i.test((p.quantity||"")+" "+(p.serving_size||""));return {name,ml:isMl,brand:(p.brands||"").split(",")[0].trim(),code:p.code||"",per100:{kcal:+kcal,p:g("proteins"),c:g("carbohydrates"),f:g("fat"),fib:g("fiber"),sug:g("sugars"),salt:g("salt")},serving:sq>0?{g:sq,label:p.serving_size||sq+" g"}:null};}
 function offFetch(url,ms=9000){const ctl=typeof AbortController!=="undefined"?new AbortController():null;const t=setTimeout(()=>ctl&&ctl.abort(),ms);return fetch(url,ctl?{signal:ctl.signal}:{}).finally(()=>clearTimeout(t));}
-async function lookupCode(code){
-  code=String(code).replace(/\D/g,"");if(code.length<6){toast("That barcode looks too short");return;}
-  const mine=FD().foods.find(x=>x.code===code);if(mine){stopScan();portionSheet(mine);return;}
-  setScanStatus("Looking up "+code+"…");
-  try{const r=await offFetch(`${OFF}/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);const d=await r.json();const fd=d&&d.status===1?offMap(d.product):null;
-    stopScan();if(fd)portionSheet(fd);else foodForm(code);}
-  catch(e){stopScan();toast("Couldn't reach the food database");foodForm(code);}
-}
+
 async function offSearch(q){const box=$("#searchRes");if(!box)return;box.innerHTML=`<div class="empty small">Searching…</div>`;
   try{const qs=`/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=30&sort_by=unique_scans_n&fields=${OFF_FIELDS}`;
     let prods=[];try{const r=await offFetch(`https://uk.openfoodfacts.org${qs}`,12000);const d=await r.json();prods=d.products||[];}catch(e){}
@@ -2964,39 +3011,201 @@ async function offSearch(q){const box=$("#searchRes");if(!box)return;box.innerHT
 }
 
 /* ---- barcode scanner ---- */
-let scanStream=null,scanTimer=null,scanDet=null,scanBusy=false;
-function setScanStatus(t){const e=$("#scanStatus");if(e)e.textContent=t;}
-function stopScan(){if(scanTimer){clearTimeout(scanTimer);scanTimer=null;}if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}scanBusy=false;}
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
-async function getDetector(){
-  if(scanDet)return scanDet;const F=["ean_13","ean_8","upc_a","upc_e"];
-  try{if("BarcodeDetector" in window){const sup=await window.BarcodeDetector.getSupportedFormats();if(F.some(f=>sup.includes(f))){scanDet=new window.BarcodeDetector({formats:F.filter(f=>sup.includes(f))});return scanDet;}}}catch(e){}
-  if(!(window.BarcodeDetectionAPI&&window.BarcodeDetectionAPI.BarcodeDetector))await loadScript("https://fastly.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js");
-  scanDet=new window.BarcodeDetectionAPI.BarcodeDetector({formats:F});return scanDet;
+let scanStream=null,scanTimer=null,scanToken=0,scanReader=null,scanCtl=null,ukIndex=null,jsReady=null,scanDet=null;
+function stopScan(){
+ ++scanToken;clearTimeout(scanTimer);scanTimer=null;
+ scanCtl?.abort();scanCtl=null;
+ if(scanStream)scanStream.getTracks().forEach(t=>t.stop());
+ scanStream=null;
+}
+function setScanStatus(msg){const e=$("#scanStatus");if(e)e.textContent=msg}
+function expandUPC(s){
+ if(!/^[01]\d{7}$/.test(s))return s;
+ const n=+s[6],m=s.slice(1,6);
+ return s[0]+(n<3?m.slice(0,2)+n+"0000"+m.slice(2):n===3?m.slice(0,3)+"00000"+m.slice(3):n===4?m.slice(0,4)+"00000"+m[4]:m+"0000"+n)+s[7]
+}
+function retailCode(raw,format=""){
+ let s=String(raw||"").replace(/[\s-]/g,"");
+ if(format==="upc_e")s=expandUPC(s);
+ if(!/^(?:\d{8}|\d{12,14})$/.test(s))return "";
+ let sum=0;for(let i=s.length-1;i>=0;i--)sum+=Number(s[i])*((s.length-i)%2?1:3);
+ return sum%10||/^0+$/.test(s)?"":s
+}
+function scanKey(c){return String(c).padStart(14,"0")}
+function getLocal(c){
+ const k=scanKey(c),fd=FD(),mine=fd.foods.find(x=>x.code&&scanKey(x.code)===k);
+ if(mine)return mine;
+ const seen=fd.scans?.[k];if(seen)return seen;
+ const row=ukIndex?.[k];if(!row)return null;
+ const [name,brand,kcal,p,carb,f,fib,sug,salt,ml,g]=row;
+ return {code:c,name,brand,ml:!!ml,per100:{kcal,p,c:carb,f,fib,sug,salt},serving:g?{g,label:g+(ml?" ml":" g")}:null,source:"Open Food Facts UK"}
+}
+const ukReady=typeof fetch==="function"?fetch("./uk-foods.json").then(r=>r.ok?r.json():null).then(x=>{ukIndex=x}).catch(()=>{}):Promise.resolve();
+function scanSaved(fd){
+ const db=FD().scans||={},key=scanKey(fd.code);delete db[key];db[key]=fd;
+ while(Object.keys(db).length>120)delete db[Object.keys(db)[0]];
+ save()
+}
+function validFood(fd){
+ return fd&&Number.isFinite(fd.per100.kcal)&&fd.per100.kcal>=0&&fd.per100.kcal<=1000&&["p","c","f"].every(k=>Number.isFinite(fd.per100[k])&&fd.per100[k]>=0&&fd.per100[k]<=101)
+}
+async function queryProduct(code,signal){
+ const plain=code.replace(/^0+(?=\d{12}$)/,"");
+ const canonical=plain.length===12?"0"+plain:plain;
+ const routes=[[OFF,canonical],["https://api.openfoodfacts.org",code.length===12?code:canonical.length===13&&canonical.startsWith("0")?canonical.slice(1):canonical]];
+ let missing=false;
+ const request=async([base,n])=>{
+  const resp=await fetch(`${base}/api/v2/product/${n}.json?fields=${OFF_FIELDS}`,{signal,referrerPolicy:"no-referrer"});
+  if(resp.status===404){missing=true;throw Error("absent")}
+  if(!resp.ok)throw Error("offline");
+  const obj=await resp.json(),p=obj.product;
+  if(p?.code&&scanKey(p.code)!==scanKey(code))throw Error("different barcode");
+  const item=+obj.status===1&&offMap(p);
+  if(!validFood(item)){missing=true;throw Error("incomplete")}
+  return {...item,code,source:"Open Food Facts"}
+ };
+ let timer,limit;
+ try{
+  const first=request(routes[0]);
+  const second=new Promise((resolve,reject)=>{
+   let started=false;const run=()=>{if(started||signal.aborted)return;started=true;request(routes[1]).then(resolve,reject)};
+   timer=setTimeout(run,850);first.catch(run);
+   signal.addEventListener("abort",()=>reject(Error("cancelled")),{once:true})
+  });
+  const timeout=new Promise((_,reject)=>{limit=setTimeout(()=>reject(Error("timeout")),4300)});
+  return await Promise.race([Promise.any([first,second]),timeout])
+ }catch{return missing?null:undefined}finally{clearTimeout(timer);clearTimeout(limit)}
+}
+function noScan(code,unavailable){
+ vPanel(unavailable?"Couldn’t connect":"No complete match",`<div class="small muted">${code} · ${unavailable?"The online lookup didn’t finish. Try again or use the offline list.":"Find the food by name or copy the label once."}</div>
+ <button class="btn" data-a="scanLink" data-code="${code}">Find a food to link</button>
+ <button class="btn ghost" data-a="scanLabel" data-code="${code}">Enter nutrition label</button>
+ <div class="grid2"><button class="btn ghost" data-a="scanRetry" data-code="${code}">Retry</button><button class="btn ghost" data-a="scanOpen">Scan again</button></div>`)
+}
+function linkResults(q){
+ const el=$("#linkResults");if(!el)return;
+ const match=normQ(q);if(!match){el.innerHTML="";return}
+ const saved=FD().foods.filter(x=>normQ(x.name+" "+(x.brand||"")).includes(match));
+ const local=Object.entries(ukIndex||{}).filter(([,r])=>normQ(r[0]+" "+r[1]).includes(match)).slice(0,12).map(([k])=>getLocal(k));
+ U.linkList=[...saved,...local,...commonMatch(q)].slice(0,30);
+ el.innerHTML=U.linkList.map((x,i)=>`<button class="vrow" data-a="scanPick" data-i="${i}"><span>${esc(x.name)}<br><small>${esc(x.brand||"")} · ${Math.round(x.per100.kcal)} kcal / 100 ${x.ml?"ml":"g"}</small></span>›</button>`).join("")||"No local match. Try a shorter name or enter the label."
+}
+document.addEventListener("input",e=>{if(e.target.id==="linkQuery")linkResults(e.target.value)});
+function scanLink(code){
+ stopScan();U.linkCode=code;
+ vPanel("Link a barcode",`<div class="small muted">${code} · Check the values against the pack. Adding the portion saves this match for next time.</div><input class="f" type="search" id="linkQuery" placeholder="Search saved foods or the catalogue"><button class="btn sm ghost" data-a="scanLabel" data-code="${code}">Enter label instead</button><div id="linkResults"></div>`)
+}
+async function lookupCode(raw){
+ const code=retailCode(raw);
+ if(!code){setScanStatus("Check the number printed under the barcode.");return}
+ stopScan();const token=scanToken;
+ let hit=getLocal(code);
+ if(hit){portionSheet(hit);return}
+ vPanel("Looking up food",`<div id="scanStatus" role="status">${code} · Checking products…</div><button class="btn ghost" data-a="scanLink" data-code="${code}">Find by name</button>`);
+ const panel=U.modal;
+ if(!ukIndex)await Promise.race([ukReady,new Promise(r=>setTimeout(r,160))]);
+ if(token!==scanToken||panel!==U.modal)return;
+ hit=getLocal(code);if(hit){portionSheet(hit);return}
+ if(navigator.onLine===false){noScan(code,true);return}
+ const ctl=scanCtl=new AbortController(),item=await queryProduct(code,ctl.signal);
+ ctl.abort();if(token!==scanToken||panel!==U.modal)return;
+ scanCtl=null;
+ if(item){scanSaved(item);portionSheet(item)}
+ else noScan(code,item===undefined)
+}
+function loadReader(){
+ if(window.ZXing)return Promise.resolve(true);
+ if(!jsReady)jsReady=new Promise(resolve=>{
+  const s=document.createElement("script");s.src="./zxing.min.js";s.onload=()=>resolve(!!window.ZXing);s.onerror=()=>{jsReady=null;resolve(false)};document.head.appendChild(s)
+ });return jsReady
+}
+async function nativeReader(){
+ if(scanDet)return scanDet;
+ try{const f=await BarcodeDetector.getSupportedFormats(),formats=["ean_13","ean_8","upc_a","upc_e"].filter(x=>f.includes(x));if(formats.length)scanDet=new BarcodeDetector({formats})}catch{}
+ return scanDet
+}
+function decodePixels(px,w,h){
+ const z=window.ZXing;if(!z)return "";
+ const hints=new Map([[z.DecodeHintType.POSSIBLE_FORMATS,[z.BarcodeFormat.EAN_13,z.BarcodeFormat.EAN_8,z.BarcodeFormat.UPC_A,z.BarcodeFormat.UPC_E]]]);
+ scanReader ||= new z.MultiFormatOneDReader(hints);
+ const lum=new Uint8ClampedArray(w*h);
+ for(let i=0,j=0;i<lum.length;i++,j+=4)lum[i]=(px[j]+2*px[j+1]+px[j+2])>>2;
+ try{
+ const bmp=new z.BinaryBitmap(new z.HybridBinarizer(new z.RGBLuminanceSource(lum,w,h)));
+ const r=scanReader.decode(bmp,hints);return retailCode(r.getText(),r.getBarcodeFormat()===z.BarcodeFormat.UPC_E?"upc_e":"")
+ }catch{return ""}
+}
+function scanCrop(src,canvas,wide){
+ const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight;if(!w||!h)return;
+ const ratio=src.clientWidth&&src.videoWidth?src.clientWidth/src.clientHeight:w/h;
+ const sw=wide?w:Math.min(w,h*ratio),sh=wide?Math.min(h,sw*.55):Math.min(h,sw/ratio)*.38;
+ const cw=Math.min(1280,Math.round(sw)),ch=Math.round(sh*cw/sw);
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ ctx.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,cw,ch);return ctx
+}
+async function readFrame(src,canvas,index){
+ const ctx=scanCrop(src,canvas,index%5===4);if(!ctx)return "";
+ if(scanDet&&index%3!==2){
+  try{const codes=await scanDet.detect(canvas);for(const c of codes){const s=retailCode(c.rawValue,c.format);if(s)return s}return ""}catch{scanDet=null}
+ }
+ if(!window.ZXing)return "";
+ return decodePixels(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)
 }
 async function openScanner(){
-  openModal(`<div class="row between"><h2>Scan barcode</h2><button class="del" data-a="modalClose" aria-label="Close">×</button></div>
-   <div class="scanbox"><video id="scanVid" playsinline muted autoplay></video><div class="scanframe"><i></i></div></div>
-   <div class="small muted" id="scanStatus" style="text-align:center;margin-top:10px">Starting camera…</div>
-   <form data-form="code" class="row" style="gap:8px;margin-top:12px"><input class="f num" name="code" inputmode="numeric" placeholder="Or type the barcode number"><button class="btn sm" style="height:44px">Look up</button></form>`);
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){setScanStatus("Camera isn't available here — use your GitHub Pages copy, or type the number.");return;}
-  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});}
-  catch(e){setScanStatus("Camera blocked. Allow camera access for this site in Settings, or type the number.");return;}
-  const v=$("#scanVid");if(!v){stopScan();return;}v.srcObject=scanStream;try{await v.play();}catch(e){}
-  setScanStatus("Loading scanner…");
-  let det;try{det=await getDetector();}catch(e){setScanStatus("Scanner couldn't load. Check your connection, or type the number.");return;}
-  setScanStatus("Hold the barcode inside the frame");
-  const loop=async()=>{if(!scanStream)return;const vid=$("#scanVid");if(!vid){stopScan();return;}
-    if(!scanBusy&&vid.readyState>=2){scanBusy=true;try{const codes=await det.detect(vid);const c=codes&&codes.find(x=>/^\d{6,14}$/.test(x.rawValue));if(c){vib([60,40,60]);tone(1200,0,.12,.25);await lookupCode(c.rawValue);return;}}catch(e){}scanBusy=false;}
-    scanTimer=setTimeout(loop,180);};
-  loop();
+ stopScan();const token=scanToken;
+ openModal(`<div class="row between"><h2>Scan barcode</h2><button class="del" data-a="modalClose" aria-label="Close">×</button></div>
+ <div class="scanbox"><video id="scanVid" playsinline muted autoplay></video><div class="scanframe"><i></i></div></div>
+ <div class="small muted" role="status" id="scanStatus" style="text-align:center;margin:10px 0">Starting camera…</div>
+ <div class="row" style="justify-content:center;gap:8px"><button class="btn ghost sm" hidden data-a="scanTorch" id="scanTorch">Light on</button><button class="btn ghost sm" hidden data-a="scanZoom" id="scanZoom">Zoom in</button></div>
+ <form data-form="code" class="row" style="gap:8px;margin-top:10px"><input class="f num" name="code" inputmode="numeric" autocomplete="off" placeholder="Type barcode number" aria-label="Barcode number" required><button class="btn sm" style="height:44px">Look up</button></form>
+ <div class="small muted" style="margin-top:12px">Saved foods · 380 offline UK products · <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a> (<a href="./food-data.txt" target="_blank" rel="noopener">ODbL</a>)</div>`);
+ const vid=$("#scanVid"),active=()=>token===scanToken&&vid.isConnected;
+ const fail=msg=>{if(active()){stopScan();vid.parentElement.hidden=true;setScanStatus(msg)}};
+ const reader=loadReader();nativeReader();
+ if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext)return fail("Camera unavailable. Open in Safari or type the number.");
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false})}
+ catch{return fail("Can’t open camera. Check permission or type the number.")}
+ if(!active()){stream.getTracks().forEach(t=>t.stop());return}
+ scanStream=stream;vid.srcObject=stream;vid.muted=true;
+ const track=stream.getVideoTracks()[0],caps=track?.getCapabilities?.()||{};
+ if(caps.focusMode?.includes("continuous"))track.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{});
+ if(caps.torch)$("#scanTorch").hidden=false;
+ if(caps.zoom?.max>1)$("#scanZoom").hidden=false;
+ try{await vid.play()}catch{return fail("Camera paused. Reopen the scanner or type the number.")}
+ if(!active())return;
+ setScanStatus("Centre the bars horizontally inside the frame");
+ reader.then(ok=>{if(!ok&&!scanDet)fail("Reader unavailable. Type the number instead.")});
+ const canvas=document.createElement("canvas"),start=Date.now();let i=0;
+ const loop=async()=>{
+  if(!active()){if(token===scanToken)stopScan();return}
+  let code="";try{if(vid.readyState>=2)code=await readFrame(vid,canvas,i++)}catch{}
+  if(!active())return;
+  if(code){vib(50);tone(1200,0,.09,.15);lookupCode(code);return}
+  if(Date.now()-start>4500&&i%24===0&&!vid.parentElement.closest(".sheet")?.querySelector("input:focus"))setScanStatus("Move back slightly and avoid reflections");
+  scanTimer=setTimeout(loop,85)
+ };loop()
 }
+async function cameraOption(a){
+ const track=scanStream?.getVideoTracks()[0];if(!track)return;
+ const caps=track.getCapabilities?.(),key=a==="scanZoom"?"zoom":"torch",b=$("#"+a),on=b.dataset.on!=="1";
+ const value=key==="zoom"?Math.min(caps.zoom.max,Math.max(caps.zoom.min,on?2:1)):on;
+ try{await track.applyConstraints({advanced:[{[key]:value}]});b.dataset.on=on?"1":"0";b.textContent=key==="zoom"?(on?"Zoom out":"Zoom in"):(on?"Light off":"Light on")}catch{toast("Camera control unavailable")}
+}
+window.addEventListener("pagehide",()=>{if(scanStream||scanCtl)closeModal()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(scanStream||$("#scanVid")))closeModal()});
 
 function foodAction(a,d){
   const f=FD();
   switch(a){
    case "foodTab":U.foodTab=d.t;render();return true;
    case "foodDay":U.foodDate=shiftDay(U.foodDate||todayKey(),+d.d);if(U.foodDate>todayKey())U.foodDate=todayKey();render();return true;
+   case "scanZoom":case "scanTorch":cameraOption(a);return true;
+   case "scanLink":scanLink(d.code);return true;
+   case "scanRetry":lookupCode(d.code);return true;
+   case "scanLabel":stopScan();foodForm(d.code);return true;
+   case "scanPick":{const x=U.linkList?.[+d.i];if(x){const {id,_n,_s,tags,...item}=x;portionSheet({...item,code:U.linkCode,source:"Linked by you"})}return true}
    case "scanOpen":U.mealPicked=false;U.addMeal=d.m||U.addMeal||defaultMeal();openScanner();return true;
    case "addFood":U.mealPicked=!!d.m;addSheet(d.m||defaultMeal(),"mine");return true;
    case "addTab":addSheet(U.addMeal,d.t);return true;
@@ -3585,18 +3794,24 @@ const DAILY=[
  ["q","Do not pray for an easy life, pray for the strength to endure a difficult one.","Bruce Lee"],
 ];
 function fitDaily(){
-  const day=document.querySelector(".todayw .today");
-  if(!day)return;
-  const nav=document.querySelector(".nav"), player=document.querySelector("#ticker .ticker");
-  const edge=Math.min(nav.getBoundingClientRect().top,player?.getBoundingClientRect().top??Infinity,window.innerHeight);
-  const room=Math.floor(edge-day.getBoundingClientRect().top-window.scrollY-8);
-  day.style.setProperty("--room",Math.max(0,room)+"px");
-  day.removeAttribute("data-fitmode");
-  day.classList.remove("shortest");
-  for(let n=1;n<=4 && day.offsetHeight>room;n++)day.dataset.fitmode=n;
-  if(day.offsetHeight>room)day.classList.add("shortest");
-  day.parentElement.style.setProperty("--clearance",day.offsetHeight>room?Math.ceil(innerHeight-edge+10)+"px":"0px");
+ const root=$("#app"),day=root.querySelector(".todayw .today");if(!day)return;
+ const wrap=day.parentElement,nav=root.querySelector(".nav"),player=$("#ticker .ticker"),vv=window.visualViewport;
+ if(vv&&vv.scale>1.01)return;
+ const h=Math.floor(Math.min(innerHeight,vv?.height||innerHeight));
+ root.style.setProperty("--hall-height",h+"px");
+ wrap.classList.remove("allow-scroll");
+ if(player)player.style.bottom=(nav.offsetHeight+6)+"px";
+ wrap.style.setProperty("--music-space",player?(player.offsetHeight+8)+"px":"0px");
+ day.removeAttribute("data-fitmode");day.classList.remove("shortest");
+ const over=()=>Array.from(day.children).some(el=>el.getBoundingClientRect().bottom>day.getBoundingClientRect().bottom+0.5);
+ for(let n=1;n<=4&&over();n++)day.dataset.fitmode=n;
+ if(over())day.classList.add("shortest");
+ if(over())wrap.classList.add("allow-scroll");
 }
+window.addEventListener("pageshow",fitDaily);
+window.addEventListener("orientationchange",()=>requestAnimationFrame(fitDaily));
+if(window.ResizeObserver){const watcher=new ResizeObserver(()=>{if(U.view==="today")fitDaily()});watcher.observe($("#app"));watcher.observe($("#ticker"))}
+
 window.visualViewport?.addEventListener("resize",fitDaily);
 document.fonts?.addEventListener("loadingdone",fitDaily);
 
@@ -4811,9 +5026,9 @@ function vSound(k){
  const notes={horn:[[110,0,.85],[165,0,.8],[220,.04,.72],[330,.08,.6]],shield:[[92,0,.7],[64,.12,.7],[430,0,.22],[710,0,.15]],anvil:[[955,0,.6],[1467,0,.7],[2400,.01,.32],[1910,.16,.6]]};
  notes[k].forEach(([f,t,l])=>tone(f,t,l,.11))
 }
-function vSettingsCard(){return `<div class="card"><h3>VIGR · 1.0.2</h3>${[["ranks","Ranks & runes",true],["haptic","Haptics where supported",true],["countdown","Timer countdown",true],["horn","Rest complete · Horn"],["anvil","Record · Anvil"],["shield","Workout complete · Shield"]].map(([k,t,def])=>`<button class="vrow" data-a="vrPref" data-k="${k}">${t}<b class="pill ${(VP()[k]??def)?"acc":""}">${(VP()[k]??def)?"On":"Off"}</b></button>`).join("")}<div class="vbuttons" style="margin-top:14px">${vBtn("Updates","Check updates")}${vBtn("Restore","Restore points")}</div></div>`}
+function vSettingsCard(){return `<div class="card"><h3>VIGR · 1.0.3</h3>${[["ranks","Ranks & runes",true],["haptic","Haptics where supported",true],["countdown","Timer countdown",true],["horn","Rest complete · Horn"],["anvil","Record · Anvil"],["shield","Workout complete · Shield"]].map(([k,t,def])=>`<button class="vrow" data-a="vrPref" data-k="${k}">${t}<b class="pill ${(VP()[k]??def)?"acc":""}">${(VP()[k]??def)?"On":"Off"}</b></button>`).join("")}<div class="vbuttons" style="margin-top:14px">${vBtn("Updates","Check updates")}${vBtn("Restore","Restore points")}</div></div>`}
 async function vUpdates(manual=false){
- try{const r=await fetch("./version.json",{cache:"no-store"});if(!r.ok)throw Error();const v=await r.json();if(v.build>3){await navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});if(manual)vPanel("Update available",U.view==="session"||S.active?"Finish your workout before updating.":vBtn("Reload","Reload VIGR"));else if(!U.yoga&&U.view!=="session")toast("Update available · Open Settings")}else if(manual)toast("VIGR is up to date")}catch(e){if(manual)toast("Couldn’t check for updates")}
+ try{const r=await fetch("./version.json",{cache:"no-store"});if(!r.ok)throw Error();const v=await r.json();if(v.build>4){await navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});if(manual)vPanel("Update available",U.view==="session"||S.active?"Finish your workout before updating.":vBtn("Reload","Reload VIGR"));else if(!U.yoga&&U.view!=="session")toast("Update available · Open Settings")}else if(manual)toast("VIGR is up to date")}catch(e){if(manual)toast("Couldn’t check for updates")}
 }
 window.addEventListener("online",()=>vUpdates());setTimeout(()=>vUpdates(),4000);
 function vStore(mode,fn){return new Promise((res,rej)=>{const q=indexedDB.open("vigr_points",1);q.onupgradeneeded=()=>q.result.createObjectStore("days");q.onerror=()=>rej(q.error);q.onsuccess=()=>{const db=q.result,t=db.transaction("days",mode),result=fn(t.objectStore("days"));t.oncomplete=()=>{db.close();res(result?.result)};t.onabort=()=>{db.close();rej(t.error)}}})}

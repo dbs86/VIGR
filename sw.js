@@ -1,6 +1,6 @@
 const prefix="dbs-cobalt-"+self.registration.scope;
-const cacheName=prefix+"vigr3private";
-const shell=["./index.html", "./arms.webp", "./axes.webp", "./conditioning.webp", "./fjell.webp", "./full.webp", "./icon-192.png", "./icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./inter.woff2", "./legs.webp", "./manifest.json", "./pull.webp", "./push.webp", "./raven.webp", "./recovery.webp", "./rest.webp", "./ring.png", "./russo.woff2", "./ship.webp"];
+const cacheName=prefix+"vigr4private";
+const shell=["./index.html","./zxing.min.js","./uk-foods.json","./food-data.txt", "./arms.webp", "./axes.webp", "./conditioning.webp", "./fjell.webp", "./full.webp", "./icon-192.png", "./icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png", "./inter.woff2", "./legs.webp", "./manifest.json", "./pull.webp", "./push.webp", "./raven.webp", "./recovery.webp", "./rest.webp", "./ring.png", "./russo.woff2", "./ship.webp"];
 const urls=shell.map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);

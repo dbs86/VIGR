@@ -1,0 +1,9 @@
+UK barcode catalogue adapted from Open Food Facts contributors
+https://world.openfoodfacts.org/
+Database and adapted database available under ODbL 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+Individual contents under the Database Contents License
+https://opendatacommons.org/licenses/dbcl/1-0/
+Download the adapted data from ./uk-foods.json next to this file.
+Each key is a GTIN padded to 14 digits. Values are name, brand, kcal, protein, carbohydrate, fat, fibre, sugars, salt per 100 g or ml, liquid flag and serving quantity. Optional missing values are represented as zero. Always check the package.
+Barcode decoding uses ZXing JS library 0.21.3. See ZXing-LICENSE.txt.
